@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>US Weekly Petroleum Inventories</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16181c);--ink:light-dark(#1a1a1a,#e4e4e4);--mute:light-dark(#666,#9a9a9a);
+--rule:light-dark(#ccc,#3a3d44);--grid:light-dark(#eee,#2a2d33);--cur:light-dark(#c0392b,#ff6b5e);--prev:light-dark(#2c6fb7,#6ea8e6);
+--avg:light-dark(#1a1a1a,#d0d0d0);--band:light-dark(#e6e6e6,#2b2e35);--head:light-dark(#f3f3f3,#202329)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Arial,Helvetica,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:24px max(4vw,14px) 40px}
+h1{font-size:24px;margin:0;font-weight:700}
+.meta{color:var(--mute);font-size:13px;margin:4px 0 18px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+h2{font-size:16px;margin:28px 0 8px;font-weight:700}
+p{margin:0 0 10px;max-width:80ch}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th{background:var(--head);font-weight:600;border-top:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.chart h3{font-size:14px;margin:0 0 2px;font-weight:600}.chart .u{color:var(--mute);font-size:12px;margin:0}
+.fig{position:relative;height:230px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{font-size:12px;color:var(--mute);margin-top:6px}.legend span{margin-right:14px;white-space:nowrap}
+.legend i{display:inline-block;width:16px;border-top:2px solid;vertical-align:middle;margin-right:5px}
+.legend .b{height:9px;border:0;background:var(--band)}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);padding:4px 7px;font-size:12px;line-height:1.35;white-space:nowrap;display:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.small,.small td,.small th{font-size:12.5px}.note{font-size:12.5px;color:var(--mute)}
+ol.note{padding-left:18px;margin:6px 0}ol.note li{margin:2px 0}
+.scroll{overflow-x:auto}
+@media(max-width:820px){.charts,.two{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+
+<h1>U.S. Weekly Petroleum Inventories</h1>
+<div class="meta" id="meta"></div>
+
+<p id="text"></p>
+
+<h2>Table 1. Stocks, week ending <span id="wk"></span> (million barrels)</h2>
+<div class="scroll"><table><thead><tr><th></th><th>Stocks</th><th>Change</th><th>5-yr avg change<sup>1</sup></th><th>Change vs 5-yr avg<sup>2</sup></th><th>5-yr avg</th><th>vs 5-yr avg</th><th>5-yr low</th><th>5-yr high</th><th>Year ago</th></tr></thead><tbody id="tbl"></tbody></table></div>
+
+<h2>Figure 1. Stocks this year against the previous five years</h2>
+<div class="charts" id="charts"></div>
+<div class="legend"><span><i style="border-color:var(--cur)"></i><span id="lcur"></span></span><span><i style="border-color:var(--prev)"></i><span id="lprev"></span></span><span><i style="border-color:var(--avg);border-top-style:dashed"></i>5-yr average</span><span><i class="b"></i>5-yr range</span></div>
+
+<div class="two">
+  <div><h2>Data checks (last load)</h2><table class="small"><thead><tr><th>Check</th><th>Result</th><th style="text-align:left">Detail</th></tr></thead><tbody id="checks"></tbody></table></div>
+  <div><h2>Load history</h2><div class="scroll"><table class="small"><thead><tr><th>Run</th><th>Rows fetched</th><th>New</th><th>Revised</th><th>Status</th></tr></thead><tbody id="runs"></tbody></table></div></div>
+</div>
+
+<h2>Notes</h2>
+<ol class="note">
+  <li>Average change for the same week of the year over the previous five years.</li>
+  <li>This week's change minus the 5-year average change. Positive = larger build (or smaller draw) than usual for the time of year.</li>
+  <li>Crude oil is commercial stocks excluding the Strategic Petroleum Reserve. Series WCESTUS1, WGTSTUS1, WDISTUS1.</li>
+  <li>Five-year figures use the same ISO week of the previous five years; in 53-week years week 53 is compared with week 52.</li>
+  <li>Source: U.S. Energy Information Administration, Weekly Petroleum Status Report, via the EIA open-data API. Loaded weekly into DuckDB after automated checks.</li>
+</ol>
+
+<script>
+{
+const D = __DATA__;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mb = v => v == null ? '–' : (v / 1000).toFixed(1);
+const sg = (v, d = 1) => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+const longDate = s => new Date(s + 'T12:00:00').toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'});
+const NAME = {crude: 'Crude oil', gasoline: 'Motor gasoline', distillate: 'Distillate fuel oil'};
+const TEXT = {crude: 'commercial crude oil inventories (excluding those in the Strategic Petroleum Reserve)', gasoline: 'total motor gasoline inventories', distillate: 'distillate fuel inventories'};
+
+document.getElementById('meta').textContent = `Week ending ${longDate(D.week)}  |  Source: EIA Weekly Petroleum Status Report  |  Updated ${D.built}`;
+document.getElementById('wk').textContent = longDate(D.week);
+document.getElementById('lcur').textContent = D.year;
+document.getElementById('lprev').textContent = D.year - 1;
+
+// written summary, in the style of EIA's own weekly text
+const sentence = p => {
+  const r = p.latest, chg = r.chg_kb / 1000, pct = Math.abs(r.vs_avg5_pct);
+  const dir = chg > 0 ? 'increased' : chg < 0 ? 'decreased' : 'were unchanged';
+  const amt = chg === 0 ? '' : ` by ${Math.abs(chg).toFixed(1)} million barrels`;
+  const rel = pct < 1 ? 'near' : `about ${Math.round(pct)}% ${r.vs_avg5_pct < 0 ? 'below' : 'above'}`;
+  return `U.S. ${TEXT[p.key]} ${dir}${amt} from the previous week. At ${mb(r.value_kb)} million barrels, they are ${rel} the five year average for this time of year.`;
+};
+document.getElementById('text').textContent = D.products.map(sentence).join(' ');
+
+document.getElementById('tbl').innerHTML = D.products.map(p => { const r = p.latest; return `<tr>
+  <td>${esc(NAME[p.key])}</td><td>${mb(r.value_kb)}</td><td>${sg(r.chg_kb / 1000)}</td><td>${sg(r.avg5_chg_kb / 1000)}</td>
+  <td>${sg(r.seasonal_surprise_kb / 1000)}</td><td>${mb(r.avg5_kb)}</td><td>${sg(r.vs_avg5_pct)}%</td>
+  <td>${mb(r.min5_kb)}</td><td>${mb(r.max5_kb)}</td><td>${mb(r.year_ago_kb)}</td></tr>`; }).join('');
+
+document.getElementById('charts').innerHTML = D.products.map((p, i) =>
+  `<div class="chart"><h3>${esc(NAME[p.key])}</h3><p class="u">million barrels</p><div class="fig" id="f${i}"><svg></svg><div class="tip"></div></div></div>`).join('');
+
+D.products.forEach((p, i) => {
+  const box = document.getElementById('f' + i), s = box.querySelector('svg'), tip = box.querySelector('.tip');
+  const all = [...p.cur.map(r => r[1]), ...p.prev.map(r => r[1]), ...p.band.map(r => r[2]), ...p.band.map(r => r[3])].filter(v => v != null);
+  const raw = [Math.min(...all) / 1000, Math.max(...all) / 1000];
+  const stepv = [5, 10, 20, 25, 50].find(k => (raw[1] - raw[0]) / k <= 6) || 100;
+  const lo = Math.floor(raw[0] / stepv) * stepv * 1000, hi = Math.ceil(raw[1] / stepv) * stepv * 1000;
+  let g = null;
+  const draw = () => {
+    const W = s.clientWidth, H = s.clientHeight, L = 34, R = 6, T = 6, B = 20;
+    const x = w => L + (w - 1) / 51 * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+    g = {x, L, R, W};
+    const path = rows => rows.filter(r => r[1] != null).map((r, j) => (j ? 'L' : 'M') + x(r[0]).toFixed(1) + ',' + y(r[1]).toFixed(1)).join('');
+    const band = 'M' + p.band.map(r => x(r[0]).toFixed(1) + ',' + y(r[3]).toFixed(1)).join('L') + 'L' + [...p.band].reverse().map(r => x(r[0]).toFixed(1) + ',' + y(r[2]).toFixed(1)).join('L') + 'Z';
+    let grid = '';
+    for (let v = lo; v <= hi + 1; v += stepv * 1000)
+      grid += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 4}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${v / 1000}</text>`;
+    const mon = ['J','F','M','A','M','J','J','A','S','O','N','D'].map((m, k) => `<text x="${x(1 + k * 4.35)}" y="${H - 5}" font-size="11" fill="var(--mute)">${m}</text>`).join('');
+    s.innerHTML = `<path d="${band}" fill="var(--band)"/>` + grid + mon +
+      `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--rule)"/>` +
+      `<path d="${path(p.band.map(r => [r[0], r[1]]))}" fill="none" stroke="var(--avg)" stroke-width="1" stroke-dasharray="3 3"/>` +
+      `<path d="${path(p.prev)}" fill="none" stroke="var(--prev)" stroke-width="1.5"/>` +
+      `<path d="${path(p.cur)}" fill="none" stroke="var(--cur)" stroke-width="2"/>` +
+      `<line class="xh" y1="${T}" y2="${H - B}" stroke="var(--mute)" style="display:none"/>`;
+  };
+  const ro = new ResizeObserver(draw); ro.observe(s);
+  const at = (rows, w) => { const r = rows.find(r => r[0] === w); return r ? r[1] : null; };
+  box.addEventListener('pointermove', e => {
+    if (!g) return;
+    const rect = box.getBoundingClientRect(), px = e.clientX - rect.left;
+    const w = Math.max(1, Math.min(52, Math.round((px - g.L) / (g.W - g.L - g.R) * 51 + 1)));
+    const b = p.band.find(r => r[0] === w);
+    const xh = s.querySelector('.xh'); xh.setAttribute('x1', g.x(w)); xh.setAttribute('x2', g.x(w)); xh.style.display = '';
+    tip.innerHTML = `Week ${w}<br>${D.year}: ${mb(at(p.cur, w))}<br>${D.year - 1}: ${mb(at(p.prev, w))}` + (b ? `<br>5-yr avg: ${mb(b[1])}<br>5-yr range: ${mb(b[2])} to ${mb(b[3])}` : '');
+    tip.style.display = 'block';
+    tip.style.left = Math.min(Math.max(0, px + 10), rect.width - tip.offsetWidth) + 'px'; tip.style.top = '4px';
+  });
+  box.addEventListener('pointerleave', () => { tip.style.display = 'none'; const xh = s.querySelector('.xh'); if (xh) xh.style.display = 'none'; });
+});
+
+document.getElementById('checks').innerHTML = D.checks.map(c => `<tr><td>${esc(c[0])}</td><td>${esc(c[1])}</td><td style="white-space:normal;text-align:left">${esc(c[2])}</td></tr>`).join('');
+document.getElementById('runs').innerHTML = D.runs.map(r => `<tr><td>${esc(r.run_at)}</td><td>${r.rows_fetched ?? '–'}</td><td>${r.rows_new ?? '–'}</td><td>${r.rows_revised ?? '–'}</td><td>${esc(r.status)}</td></tr>`).join('');
+}
+</script>
+</main></body></html>

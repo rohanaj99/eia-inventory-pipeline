@@ -1,0 +1,57 @@
+2026-12-07 09:36:32,751 INFO fetching from 2010-01-01
+2026-12-07 09:36:34,387 INFO check schema       PASS columns present, all values numeric
+2026-12-07 09:36:34,387 INFO check completeness PASS all 3 products in each of 883 weeks
+2026-12-07 09:36:34,387 INFO check duplicates   PASS one row per week and product
+2026-12-07 09:36:34,387 INFO check dates        PASS Fridays, no gaps, latest 2026-11-27 (10 days old)
+2026-12-07 09:36:34,387 INFO check range        PASS every value inside its product's bounds
+2026-12-07 09:36:34,387 INFO check jumps        PASS no weekly change > 6 sd
+2026-12-07 09:36:34,409 INFO stored: 2649 new rows, 0 revised, latest week 2026-11-27
+2026-12-07 09:36:35,179 INFO fetching from 2026-10-30
+2026-12-07 09:36:37,191 INFO check schema       PASS columns present, all values numeric
+2026-12-07 09:36:37,192 INFO check completeness PASS all 3 products in each of 883 weeks
+2026-12-07 09:36:37,192 INFO check duplicates   PASS one row per week and product
+2026-12-07 09:36:37,192 INFO check dates        PASS Fridays, no gaps, latest 2026-11-27 (10 days old)
+2026-12-07 09:36:37,192 INFO check range        PASS every value inside its product's bounds
+2026-12-07 09:36:37,192 INFO check jumps        PASS no weekly change > 6 sd
+2026-12-07 09:36:37,206 INFO stored: 0 new rows, 0 revised, latest week 2026-11-27
+2026-12-07 09:36:38,020 INFO fetching from 2026-10-30
+2026-12-07 09:36:39,332 INFO check schema       PASS columns present, all values numeric
+2026-12-07 09:36:39,333 INFO check completeness PASS all 3 products in each of 883 weeks
+2026-12-07 09:36:39,333 INFO check duplicates   PASS one row per week and product
+2026-12-07 09:36:39,333 INFO check dates        PASS Fridays, no gaps, latest 2026-11-27 (10 days old)
+2026-12-07 09:36:39,333 INFO check range        PASS every value inside its product's bounds
+2026-12-07 09:36:39,333 INFO check jumps        PASS no weekly change > 6 sd
+2026-12-07 09:36:39,347 INFO stored: 0 new rows, 0 revised, latest week 2026-11-27
+2026-12-07 09:36:51,698 INFO fetching from 2026-10-30
+2026-12-07 09:36:53,016 INFO check schema       PASS columns present, all values numeric
+2026-12-07 09:36:53,016 INFO check completeness PASS all 3 products in each of 883 weeks
+2026-12-07 09:36:53,016 INFO check duplicates   PASS one row per week and product
+2026-12-07 09:36:53,016 INFO check dates        PASS Fridays, no gaps, latest 2026-11-27 (10 days old)
+2026-12-07 09:36:53,016 INFO check range        PASS every value inside its product's bounds
+2026-12-07 09:36:53,016 INFO check jumps        PASS no weekly change > 6 sd
+2026-12-07 09:36:53,031 INFO stored: 0 new rows, 1 revised, latest week 2026-11-27
+2026-12-07 09:37:01,309 INFO fetching from 2026-10-30
+2026-12-07 09:37:02,615 INFO check schema       PASS columns present, all values numeric
+2026-12-07 09:37:02,615 INFO check completeness PASS all 3 products in each of 883 weeks
+2026-12-07 09:37:02,615 INFO check duplicates   PASS one row per week and product
+2026-12-07 09:37:02,615 INFO check dates        PASS Fridays, no gaps, latest 2026-11-27 (10 days old)
+2026-12-07 09:37:02,615 WARNING check range        FAIL crude 611 rows outside 200,000-400,000
+2026-12-07 09:37:02,615 INFO check jumps        PASS no weekly change > 6 sd
+2026-12-07 09:37:02,615 ERROR run FAILED: range: crude 611 rows outside 200,000-400,000
+2026-12-07 09:43:01,276 INFO fetching from 2026-10-30
+2026-12-07 09:43:02,651 INFO check schema       PASS columns present, all values numeric
+2026-12-07 09:43:02,651 INFO check completeness PASS all 3 products in each of 883 weeks
+2026-12-07 09:43:02,651 INFO check duplicates   PASS one row per week and product
+2026-12-07 09:43:02,651 INFO check dates        PASS Fridays, no gaps, latest 2026-11-27 (10 days old)
+2026-12-07 09:43:02,651 INFO check range        PASS every value inside its product's bounds
+2026-12-07 09:43:02,651 INFO check jumps        PASS no weekly change > 6 sd
+2026-12-07 09:43:02,668 INFO stored: 0 new rows, 0 revised, latest week 2026-11-27
+2026-12-07 09:45:57,862 INFO fetching from 2026-10-30
+2026-12-07 09:45:59,188 INFO check schema       PASS columns present, all values numeric
+2026-12-07 09:45:59,188 INFO check completeness PASS all 3 products in each of 883 weeks
+2026-12-07 09:45:59,188 INFO check duplicates   PASS one row per week and product
+2026-12-07 09:45:59,188 INFO check dates        PASS Fridays, no gaps, latest 2026-11-27 (10 days old)
+2026-12-07 09:45:59,188 INFO check range        PASS every value inside its product's bounds
+2026-12-07 09:45:59,188 INFO check jumps        PASS no weekly change > 6 sd
+2026-12-07 09:45:59,203 INFO stored: 0 new rows, 0 revised, latest week 2026-11-27
+2026-12-07 09:45:59,308 INFO report: C:\Users\rohan.jacob\OneDrive - hertshtengroup.com\Position Master\Job search\eia_pipeline\report\index.html

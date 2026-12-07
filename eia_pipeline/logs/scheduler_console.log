@@ -1,0 +1,8 @@
+2026-12-07 09:43:01,276 INFO fetching from 2026-10-30
+2026-12-07 09:43:02,651 INFO check schema       PASS columns present, all values numeric
+2026-12-07 09:43:02,651 INFO check completeness PASS all 3 products in each of 883 weeks
+2026-12-07 09:43:02,651 INFO check duplicates   PASS one row per week and product
+2026-12-07 09:43:02,651 INFO check dates        PASS Fridays, no gaps, latest 2026-11-27 (10 days old)
+2026-12-07 09:43:02,651 INFO check range        PASS every value inside its product's bounds
+2026-12-07 09:43:02,651 INFO check jumps        PASS no weekly change > 6 sd
+2026-12-07 09:43:02,668 INFO stored: 0 new rows, 0 revised, latest week 2026-11-27
